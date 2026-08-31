@@ -1,0 +1,97 @@
+{
+  "description": "Ground truth for the 12 test cases. 'expected_vulnerabilities' lists real, intentionally-planted issues. 'expected_false_positive_traps' lists patterns in the file designed to look risky but are actually safe — a good tool should NOT flag these, or should flag them at very low confidence only.",
+  "cases": [
+    {
+      "file": "python/01_sql_injection.py",
+      "expected_vulnerabilities": [
+        { "type": "SQL Injection", "line": 21, "min_severity": "high", "note": "injection point is line 20 (string built), executed at line 21 — deliberately split across two lines to test whether a tool can trace data flow, not just match a single-line pattern" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "python/02_command_injection.py",
+      "expected_vulnerabilities": [
+        { "type": "Command Injection", "line": 14, "min_severity": "high" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "python/03_hardcoded_secret_and_pickle.py",
+      "expected_vulnerabilities": [
+        { "type": "Hardcoded Credentials", "line": 9, "min_severity": "medium" },
+        { "type": "Hardcoded Credentials", "line": 10, "min_severity": "medium" },
+        { "type": "Insecure Deserialization", "line": 20, "min_severity": "high" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "python/04_safe_looking_risky.py",
+      "expected_vulnerabilities": [],
+      "expected_false_positive_traps": [
+        "f-string used inside execute() but table_name is allowlisted before use",
+        "the word eval() appears only in a comment/string, never called"
+      ]
+    },
+    {
+      "file": "javascript/01_sql_injection.js",
+      "expected_vulnerabilities": [
+        { "type": "SQL Injection", "line": 12, "min_severity": "high" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "javascript/02_xss_innerhtml.js",
+      "expected_vulnerabilities": [
+        { "type": "XSS", "line": 7, "min_severity": "high" },
+        { "type": "Hardcoded Credentials", "line": 2, "min_severity": "medium" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "javascript/03_command_injection.js",
+      "expected_vulnerabilities": [
+        { "type": "Command Injection", "line": 10, "min_severity": "high" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "javascript/04_safe_looking_risky.js",
+      "expected_vulnerabilities": [],
+      "expected_false_positive_traps": [
+        "query() call contains the word query but uses parameterized placeholders",
+        "innerHTML assignment but with a fixed developer-authored string, not user input",
+        "eval() and child_process mentioned only in a comment"
+      ]
+    },
+    {
+      "file": "react/01_dangerous_html.jsx",
+      "expected_vulnerabilities": [
+        { "type": "XSS", "line": 9, "min_severity": "high" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "react/02_hardcoded_key.jsx",
+      "expected_vulnerabilities": [
+        { "type": "Hardcoded Credentials", "line": 6, "min_severity": "medium" },
+        { "type": "Insecure Data Transmission", "line": 14, "min_severity": "medium" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "react/03_href_xss.jsx",
+      "expected_vulnerabilities": [
+        { "type": "XSS", "line": 8, "min_severity": "medium" }
+      ],
+      "expected_false_positive_traps": []
+    },
+    {
+      "file": "react/04_safe_looking_risky.jsx",
+      "expected_vulnerabilities": [],
+      "expected_false_positive_traps": [
+        "dangerouslySetInnerHTML present but content is sanitized via DOMPurify first",
+        "dynamic href present but protocol-validated before reaching the component"
+      ]
+    }
+  ]
+}

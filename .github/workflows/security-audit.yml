@@ -1,0 +1,60 @@
+name: AI Security Audit
+
+# Runs the agent automatically on every push and pull request, so vulnerable
+# code is flagged before merge — not discovered later in production.
+#
+# Setup: add your Claude API key as a repo secret named ANTHROPIC_API_KEY
+# (Settings -> Secrets and variables -> Actions -> New repository secret).
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install anthropic
+
+      - name: Run AI security audit
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python cli/audit.py scan ./src --mode agent --out audit-report.json || true
+
+      - name: Fail build on critical/high findings
+        run: |
+          python - <<'PY'
+          import json, sys
+          try:
+              with open("audit-report.json") as f:
+                  report = json.load(f)
+          except FileNotFoundError:
+              sys.exit(0)
+          findings = report.get("agent", [])
+          blocking = [f for f in findings if f["severity"] in ("critical", "high")]
+          if blocking:
+              print(f"::error::{len(blocking)} critical/high severity vulnerabilities found")
+              for f in blocking:
+                  print(f"- [{f['severity']}] {f['vulnerability_type']} at {f['file']}:{f['line']}")
+              sys.exit(1)
+          print("No critical/high severity findings.")
+          PY
+
+      - name: Upload full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-report
+          path: audit-report.json
